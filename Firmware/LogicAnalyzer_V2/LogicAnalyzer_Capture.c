@@ -57,17 +57,7 @@ static exception_handler_t oldSysTickHandler;
 
 //Pin mapping, used to map the channels to the PIO program
 //COMPLEX_TRIGGER_IN_PIN is added at the end of the array to support the chained mode
-#if defined (BUILD_PICO)
-    const uint8_t pinMap[] = {2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,26,27,28,COMPLEX_TRIGGER_IN_PIN};  
-#elif defined (BUILD_PICO_2)
-    const uint8_t pinMap[] = {2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,26,27,28,COMPLEX_TRIGGER_IN_PIN};  
-#elif defined (BUILD_PICO_W)
-    const uint8_t pinMap[] = {2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,26,27,28,COMPLEX_TRIGGER_IN_PIN};
-#elif defined (BUILD_PICO_W_WIFI)
-    const uint8_t pinMap[] = {2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,26,27,28,COMPLEX_TRIGGER_IN_PIN};
-#elif defined (BUILD_ZERO)
-    const uint8_t pinMap[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,26,27,28,29,22,23,24,25,COMPLEX_TRIGGER_IN_PIN};
-#endif
+const uint8_t pinMap[] = {2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,26,27,28,COMPLEX_TRIGGER_IN_PIN};
 
 //Main capture buffer, aligned at a dword boundary.
 static uint8_t captureBuffer[CAPTURE_BUFFER_SIZE] __attribute__((aligned(4)));
@@ -401,11 +391,7 @@ void simple_capture_completed()
 
     if(timestampIndex)
     {
-#if defined(BUILD_PICO_2)
         EPPB->NMI_MASK0 = 0;
-#else
-        syscfg_hw->proc0_nmi_mask = 0;
-#endif
         exception_restore_handler(NMI_EXCEPTION, oldNMIHandler);
         systick_hw->csr = 0;
         exception_restore_handler(SYSTICK_EXCEPTION, oldSysTickHandler);
@@ -1161,13 +1147,7 @@ bool StartCaptureSimple(uint32_t freq, uint32_t preLength, uint32_t postLength, 
         irq_set_priority(PIO0_IRQ_1, 0);
         //irq_set_enabled(PIO0_IRQ_1, true);
 
-        //syscfg_hw->proc0_nmi_mask = 1 << PIO0_IRQ_1;
-        
-#if defined(BUILD_PICO_2)
         EPPB->NMI_MASK0 = 1 << PIO0_IRQ_1;
-#else
-        syscfg_hw->proc0_nmi_mask = 1 << PIO0_IRQ_1;
-#endif
 
         oldNMIHandler = exception_set_exclusive_handler(NMI_EXCEPTION, loopEndHandler);
 
